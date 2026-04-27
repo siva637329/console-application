@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Pharmacy Management System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #1a6b3c, #27ae60);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+        #logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 7px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: none;
+        }
+        #logout-btn:hover { background: rgba(255,255,255,0.35); }
+        #role-badge {
+            background: rgba(255,255,255,0.25);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            color: #1a6b3c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* ===== LOGIN PAGE ===== */
+        #login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 70px);
+        }
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-box h2 {
+            color: #1a6b3c;
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .login-box p { color: #888; font-size: 0.85rem; text-align: center; margin-bottom: 28px; }
+
+        .login-options { display: flex; gap: 12px; margin-bottom: 24px; }
+        .login-opt {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: #555;
+            background: #fafafa;
+        }
+        .login-opt:hover { border-color: #27ae60; color: #1a6b3c; }
+        .login-opt.selected { border-color: #27ae60; background: #e8f5e9; color: #1a6b3c; font-weight: 600; }
+        .login-opt .icon { font-size: 1.6rem; margin-bottom: 6px; }
+
+        /* ===== FORMS ===== */
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .form-group input:focus { border-color: #27ae60; }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #27ae60; color: white; }
+        .btn-primary:hover { background: #1a9150; }
+        .btn-danger  { background: #e74c3c; color: white; }
+        .btn-danger:hover  { background: #c0392b; }
+        .btn-secondary { background: #ecf0f1; color: #555; }
+        .btn-secondary:hover { background: #dde1e3; }
+        .btn-full { width: 100%; padding: 13px; font-size: 1rem; }
+
+        /* ===== TABS (Admin Menu) ===== */
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tab {
+            padding: 9px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #666;
+            background: white;
+            transition: all 0.2s;
+        }
+        .tab:hover { border-color: #27ae60; color: #1a6b3c; }
+        .tab.active { background: #27ae60; color: white; border-color: #27ae60; }
+
+        /* ===== TABLE ===== */
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        thead tr { background: #1a6b3c; color: white; }
+        th, td { padding: 11px 14px; text-align: left; }
+        tbody tr { border-bottom: 1px solid #f0f0f0; }
+        tbody tr:hover { background: #f9fffe; }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-green { background: #d4edda; color: #155724; }
+        .badge-red   { background: #f8d7da; color: #721c24; }
+
+        /* ===== BILL ITEMS ===== */
+        .bill-item-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .bill-item-row input { flex: 1; }
+        .bill-item-row input:first-child { flex: 2; }
+
+        /* ===== ALERTS ===== */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+            display: none;
+        }
+        .alert.show { display: block; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error   { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+        /* ===== BILL RECEIPT ===== */
+        .receipt {
+            background: #f9f9f9;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        .receipt h3 { text-align: center; color: #1a6b3c; margin-bottom: 12px; font-size: 1rem; }
+        .receipt .receipt-line { display: flex; justify-content: space-between; padding: 3px 0; }
+        .receipt .receipt-divider { border-top: 1px dashed #aaa; margin: 8px 0; }
+        .receipt .receipt-total { font-weight: bold; font-size: 1rem; color: #1a6b3c; }
+
+        /* ===== GRID ===== */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏥 Pharmacy Management System</h1>
+    <div style="display:flex;gap:12px;align-items:center;">
+        <span id="role-badge"></span>
+        <button id="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="login-page">
+    <div class="login-box">
+        <h2>Welcome Back</h2>
+        <p>Select your role to continue</p>
+
+        <div class="login-options">
+            <div class="login-opt" id="opt-admin" onclick="selectRole('admin')">
+                <div class="icon">🔐</div>
+                Admin
+            </div>
+            <div class="login-opt" id="opt-user" onclick="selectRole('user')">
+                <div class="icon">👤</div>
+                User
+            </div>
+        </div>
+
+        <div id="admin-fields">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login-username" placeholder="admin"/>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••"/>
+            </div>
+        </div>
+
+        <div id="alert-login" class="alert"></div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Login</button>
+    </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="main-app" style="display:none;">
+    <div class="container">
+
+        <!-- ADMIN MENU -->
+        <div id="admin-panel" class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('tab-add-med', this)">➕ Add Medicine</button>
+                <button class="tab" onclick="showTab('tab-view-med', this)">💊 View Medicines</button>
+                <button class="tab" onclick="showTab('tab-add-sup', this)">🏭 Add Supplier</button>
+                <button class="tab" onclick="showTab('tab-view-sup', this)">📋 View Suppliers</button>
+                <button class="tab" onclick="showTab('tab-view-bills', this)">🧾 All Bills</button>
+            </div>
+
+            <!-- Add Medicine -->
+            <div id="tab-add-med" class="section active">
+                <div class="card">
+                    <h2>Add Medicine</h2>
+                    <div id="alert-add-med" class="alert"></div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Medicine ID</label>
+                            <input type="text" id="med-id" placeholder="e.g. M001"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Medicine Name</label>
+                            <input type="text" id="med-name" placeholder="e.g. Paracetamol"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (Rs.)</label>
+                            <input type="number" id="med-price" placeholder="0.00" step="0.01"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="med-qty" placeholder="0"/>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addMedicine()">Add Medicine</button>
+                </div>
+            </div>
+
+            <!-- View Medicines -->
+            <div id="tab-view-med" class="section">
+                <div class="card">
+                    <h2>All Medicines
+                        <button class="btn btn-secondary" style="float:right;font-size:0.8rem;padding:6px 14px;"
+                                onclick="loadMedicines()">🔄 Refresh</button>
+                    </h2>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr>
+                                <th>Medicine ID</th><th>Name</th><th>Price (Rs.)</th><th>Stock</th>
+                            </tr></thead>
+                            <tbody id="medicines-table-body">
+                                <tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px;">
+                                    Click Refresh to load
+                                </td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Supplier -->
+            <div id="tab-add-sup" class="section">
+                <div class="card">
+                    <h2>Add Supplier</h2>
+                    <div id="alert-add-sup" class="alert"></div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Supplier ID</label>
+                            <input type="text" id="sup-id" placeholder="e.g. S001"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier Name</label>
+                            <input type="text" id="sup-name" placeholder="e.g. MedCo Ltd"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" id="sup-phone" placeholder="e.g. 9876543210"/>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addSupplier()">Add Supplier</button>
+                </div>
+            </div>
+
+            <!-- View Suppliers -->
+            <div id="tab-view-sup" class="section">
+                <div class="card">
+                    <h2>All Suppliers
+                        <button class="btn btn-secondary" style="float:right;font-size:0.8rem;padding:6px 14px;"
+                                onclick="loadSuppliers()">🔄 Refresh</button>
+                    </h2>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr>
+                                <th>Supplier ID</th><th>Name</th><th>Phone</th>
+                            </tr></thead>
+                            <tbody id="suppliers-table-body">
+                                <tr><td colspan="3" style="text-align:center;color:#aaa;padding:20px;">
+                                    Click Refresh to load
+                                </td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Bills -->
+            <div id="tab-view-bills" class="section">
+                <div class="card">
+                    <h2>All Bills
+                        <button class="btn btn-secondary" style="float:right;font-size:0.8rem;padding:6px 14px;"
+                                onclick="loadBills()">🔄 Refresh</button>
+                    </h2>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr>
+                                <th>Bill No</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total (Rs.)</th>
+                            </tr></thead>
+                            <tbody id="bills-table-body">
+                                <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px;">
+                                    Click Refresh to load
+                                </td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER MENU -->
+        <div id="user-panel" class="section">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('tab-search-med', this)">🔍 Search Medicine</button>
+                <button class="tab" onclick="showTab('tab-order', this)">🛒 Order Medicine</button>
+            </div>
+
+            <!-- Search Medicine -->
+            <div id="tab-search-med" class="section active">
+                <div class="card">
+                    <h2>Search Medicine</h2>
+                    <div id="alert-search" class="alert"></div>
+                    <div style="display:flex;gap:12px;align-items:flex-end;">
+                        <div class="form-group" style="flex:1;margin:0;">
+                            <label>Medicine ID</label>
+                            <input type="text" id="search-med-id" placeholder="Enter Medicine ID"/>
+                        </div>
+                        <button class="btn btn-primary" onclick="searchMedicine()">Search</button>
+                    </div>
+                    <div id="search-result" style="margin-top:20px;display:none;">
+                        <table>
+                            <thead><tr>
+                                <th>Medicine ID</th><th>Name</th><th>Price (Rs.)</th><th>Stock</th>
+                            </tr></thead>
+                            <tbody id="search-result-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Medicine / Create Bill -->
+            <div id="tab-order" class="section">
+                <div class="card">
+                    <h2>Order Medicine (Create Bill)</h2>
+                    <div id="alert-order" class="alert"></div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="cust-name" placeholder="Full name"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer ID</label>
+                            <input type="text" id="cust-id" placeholder="e.g. C001"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" id="cust-phone" placeholder="e.g. 9876543210"/>
+                        </div>
+                    </div>
+
+                    <h3 style="margin:16px 0 10px;font-size:0.95rem;color:#555;">Medicine Items</h3>
+                    <div id="bill-items-container">
+                        <div class="bill-item-row">
+                            <input type="text" placeholder="Medicine ID (e.g. M001)" class="item-med-id"/>
+                            <input type="number" placeholder="Qty" class="item-qty" min="1"/>
+                            <button class="btn btn-danger" style="padding:8px 12px;"
+                                    onclick="removeBillItem(this)">✕</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" style="margin-bottom:16px;margin-top:4px;"
+                            onclick="addBillItemRow()">+ Add Item</button>
+
+                    <br/>
+                    <button class="btn btn-primary" onclick="createBill()">Generate Bill</button>
+                </div>
+
+                <!-- Receipt -->
+                <div id="receipt-container" style="display:none;" class="card">
+                    <h2>Bill Receipt</h2>
+                    <div id="receipt-content" class="receipt"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api';
+    let currentRole = null;
+
+    // ==================== LOGIN ====================
+    function selectRole(role) {
+        document.querySelectorAll('.login-opt').forEach(o => o.classList.remove('selected'));
+        document.getElementById('opt-' + role).classList.add('selected');
+        document.getElementById('admin-fields').style.display = role === 'admin' ? 'block' : 'none';
+        currentRole = role;
+    }
+
+    // Default: show admin fields
+    selectRole('admin');
+
+    async function doLogin() {
+        hideAlert('alert-login');
+        if (currentRole === 'admin') {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            if (!username || !password) {
+                showAlert('alert-login', 'Please enter username and password.', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${API}/auth/admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) { showAlert('alert-login', data.message, 'error'); return; }
+                enterApp('ADMIN');
+            } catch (e) {
+                showAlert('alert-login', 'Cannot connect to server. Make sure the Spring Boot app is running.', 'error');
+            }
+        } else {
+            try {
+                const res = await fetch(`${API}/auth/user`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) { showAlert('alert-login', data.message, 'error'); return; }
+                enterApp('USER');
+            } catch (e) {
+                showAlert('alert-login', 'Cannot connect to server.', 'error');
+            }
+        }
+    }
+
+    function enterApp(role) {
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('logout-btn').style.display = 'inline-block';
+        document.getElementById('role-badge').style.display = 'inline-block';
+        document.getElementById('role-badge').textContent = role === 'ADMIN' ? '🔐 Admin' : '👤 User';
+        if (role === 'ADMIN') {
+            document.getElementById('admin-panel').classList.add('active');
+        } else {
+            document.getElementById('user-panel').classList.add('active');
+        }
+    }
+
+    function logout() {
+        document.getElementById('login-page').style.display = 'flex';
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('logout-btn').style.display = 'none';
+        document.getElementById('role-badge').style.display = 'none';
+        document.getElementById('admin-panel').classList.remove('active');
+        document.getElementById('user-panel').classList.remove('active');
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        currentRole = null;
+        selectRole('admin');
+    }
+
+    // ==================== TABS ====================
+    function showTab(tabId, btn) {
+        const panel = btn.closest('.section') || document.getElementById('admin-panel').classList.contains('active')
+            ? document.getElementById('admin-panel')
+            : document.getElementById('user-panel');
+
+        // Hide all sibling tab sections
+        const allTabs = btn.closest('.tabs').nextElementSibling;
+        btn.closest('.container').querySelectorAll('.section.active .section').forEach(s => {
+            if (s.closest('.tabs') === null) s.classList.remove('active');
+        });
+
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Show all sections, hide all, then show target
+        document.querySelectorAll(`#admin-panel .section, #user-panel .section`).forEach(s => {
+            if (s !== document.getElementById('admin-panel') &&
+                s !== document.getElementById('user-panel')) {
+                s.classList.remove('active');
+            }
+        });
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // ==================== MEDICINES ====================
+    async function addMedicine() {
+        hideAlert('alert-add-med');
+        const medId    = document.getElementById('med-id').value.trim();
+        const name     = document.getElementById('med-name').value.trim();
+        const price    = parseFloat(document.getElementById('med-price').value);
+        const quantity = parseInt(document.getElementById('med-qty').value);
+
+        if (!medId || !name || isNaN(price) || isNaN(quantity)) {
+            showAlert('alert-add-med', 'Please fill in all fields.', 'error'); return;
+        }
+        try {
+            const res = await fetch(`${API}/medicines`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ medId, name, price, quantity })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                showAlert('alert-add-med', data.message || JSON.stringify(data.fieldErrors), 'error'); return;
+            }
+            showAlert('alert-add-med', `Medicine "${data.name}" added successfully!`, 'success');
+            document.getElementById('med-id').value = '';
+            document.getElementById('med-name').value = '';
+            document.getElementById('med-price').value = '';
+            document.getElementById('med-qty').value = '';
+        } catch (e) {
+            showAlert('alert-add-med', 'Server error: ' + e.message, 'error');
+        }
+    }
+
+    async function loadMedicines() {
+        try {
+            const res = await fetch(`${API}/medicines`);
+            const data = await res.json();
+            const tbody = document.getElementById('medicines-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px;">No medicines available.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(m => `
+                <tr>
+                    <td>${m.medId}</td>
+                    <td>${m.name}</td>
+                    <td>Rs. ${m.price.toFixed(2)}</td>
+                    <td>
+                        <span class="badge ${m.quantity > 0 ? 'badge-green' : 'badge-red'}">
+                            ${m.quantity > 0 ? m.quantity : 'Out of Stock'}
+                        </span>
+                    </td>
+                </tr>`).join('');
+        } catch (e) {
+            alert('Error loading medicines: ' + e.message);
+        }
+    }
+
+    async function searchMedicine() {
+        hideAlert('alert-search');
+        const medId = document.getElementById('search-med-id').value.trim();
+        if (!medId) { showAlert('alert-search', 'Please enter a Medicine ID.', 'error'); return; }
+        try {
+            const res = await fetch(`${API}/medicines/${medId}`);
+            const data = await res.json();
+            if (!res.ok) { showAlert('alert-search', data.message, 'error');
+                document.getElementById('search-result').style.display = 'none'; return; }
+            document.getElementById('search-result').style.display = 'block';
+            document.getElementById('search-result-body').innerHTML = `
+                <tr>
+                    <td>${data.medId}</td><td>${data.name}</td>
+                    <td>Rs. ${data.price.toFixed(2)}</td>
+                    <td><span class="badge ${data.quantity > 0 ? 'badge-green' : 'badge-red'}">
+                        ${data.quantity > 0 ? data.quantity : 'Out of Stock'}
+                    </span></td>
+                </tr>`;
+        } catch (e) {
+            showAlert('alert-search', 'Server error: ' + e.message, 'error');
+        }
+    }
+
+    // ==================== SUPPLIERS ====================
+    async function addSupplier() {
+        hideAlert('alert-add-sup');
+        const id    = document.getElementById('sup-id').value.trim();
+        const name  = document.getElementById('sup-name').value.trim();
+        const phone = document.getElementById('sup-phone').value.trim();
+        if (!id || !name || !phone) {
+            showAlert('alert-add-sup', 'Please fill in all fields.', 'error'); return;
+        }
+        try {
+            const res = await fetch(`${API}/suppliers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, name, phone })
+            });
+            const data = await res.json();
+            if (!res.ok) { showAlert('alert-add-sup', data.message, 'error'); return; }
+            showAlert('alert-add-sup', `Supplier "${data.name}" added successfully!`, 'success');
+            document.getElementById('sup-id').value = '';
+            document.getElementById('sup-name').value = '';
+            document.getElementById('sup-phone').value = '';
+        } catch (e) {
+            showAlert('alert-add-sup', 'Server error: ' + e.message, 'error');
+        }
+    }
+
+    async function loadSuppliers() {
+        try {
+            const res = await fetch(`${API}/suppliers`);
+            const data = await res.json();
+            const tbody = document.getElementById('suppliers-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#aaa;padding:20px;">No suppliers available.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(s => `
+                <tr>
+                    <td>${s.id}</td><td>${s.name}</td><td>${s.phone}</td>
+                </tr>`).join('');
+        } catch (e) {
+            alert('Error loading suppliers: ' + e.message);
+        }
+    }
+
+    // ==================== BILLING ====================
+    function addBillItemRow() {
+        const container = document.getElementById('bill-items-container');
+        const row = document.createElement('div');
+        row.className = 'bill-item-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Medicine ID (e.g. M001)" class="item-med-id"/>
+            <input type="number" placeholder="Qty" class="item-qty" min="1"/>
+            <button class="btn btn-danger" style="padding:8px 12px;" onclick="removeBillItem(this)">✕</button>`;
+        container.appendChild(row);
+    }
+
+    function removeBillItem(btn) {
+        const rows = document.querySelectorAll('.bill-item-row');
+        if (rows.length > 1) btn.parentElement.remove();
+    }
+
+    async function createBill() {
+        hideAlert('alert-order');
+        const customerName  = document.getElementById('cust-name').value.trim();
+        const customerId    = document.getElementById('cust-id').value.trim();
+        const customerPhone = document.getElementById('cust-phone').value.trim();
+
+        if (!customerName || !customerId || !customerPhone) {
+            showAlert('alert-order', 'Please fill in all customer details.', 'error'); return;
+        }
+
+        const items = [];
+        document.querySelectorAll('.bill-item-row').forEach(row => {
+            const medId = row.querySelector('.item-med-id').value.trim();
+            const qty   = parseInt(row.querySelector('.item-qty').value);
+            if (medId && qty > 0) items.push({ medId, qty });
+        });
+
+        if (!items.length) {
+            showAlert('alert-order', 'Please add at least one medicine item.', 'error'); return;
+        }
+
+        try {
+            const res = await fetch(`${API}/bills`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ customerName, customerId, customerPhone, items })
+            });
+            const data = await res.json();
+            if (!res.ok) { showAlert('alert-order', data.message, 'error'); return; }
+            renderReceipt(data);
+        } catch (e) {
+            showAlert('alert-order', 'Server error: ' + e.message, 'error');
+        }
+    }
+
+    function renderReceipt(bill) {
+        document.getElementById('receipt-container').style.display = 'block';
+        const itemsHtml = bill.items.map(i =>
+            `<div class="receipt-line"><span>${i.medicineName} x ${i.qty}</span><span>Rs. ${i.subTotal.toFixed(2)}</span></div>`
+        ).join('');
+
+        document.getElementById('receipt-content').innerHTML = `
+            <h3>------ BILL ------</h3>
+            <div class="receipt-line"><span>Bill No:</span><span>${bill.billNo}</span></div>
+            <div class="receipt-line"><span>Customer:</span><span>${bill.customerName}</span></div>
+            <div class="receipt-line"><span>Customer ID:</span><span>${bill.customerId}</span></div>
+            <div class="receipt-line"><span>Phone:</span><span>${bill.customerPhone}</span></div>
+            <div class="receipt-divider"></div>
+            ${itemsHtml}
+            <div class="receipt-divider"></div>
+            <div class="receipt-line receipt-total"><span>Total Amount:</span><span>Rs. ${bill.total.toFixed(2)}</span></div>`;
+
+        document.getElementById('receipt-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadBills() {
+        try {
+            const res = await fetch(`${API}/bills`);
+            const data = await res.json();
+            const tbody = document.getElementById('bills-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px;">No bills found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(b => `
+                <tr>
+                    <td>#${b.billNo}</td>
+                    <td>${b.customerName} (${b.customerId})</td>
+                    <td>${b.customerPhone}</td>
+                    <td>${b.items.length} item(s)</td>
+                    <td>Rs. ${b.total.toFixed(2)}</td>
+                </tr>`).join('');
+        } catch (e) {
+            alert('Error loading bills: ' + e.message);
+        }
+    }
+
+    // ==================== HELPERS ====================
+    function showAlert(id, msg, type) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = `alert alert-${type} show`;
+    }
+    function hideAlert(id) {
+        const el = document.getElementById(id);
+        el.className = 'alert';
+    }
+</script>
+</body>
+</html>
